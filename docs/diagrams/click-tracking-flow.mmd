@@ -1,0 +1,8 @@
+flowchart TD
+  GET --> Cache{Valid cache hit?}
+  Cache -->|yes| Context
+  Cache -->|miss| DB[Read urls and check expiry] --> Context
+  Context --> UUID[Generate click ID]
+  UUID --> Location[302 with UTM and shortly_click_id]
+  UUID --> Kafka[Publish v2 event]
+  Kafka --> Parse[Consumer parses UA] --> SQL[Insert on event ID conflict do nothing]

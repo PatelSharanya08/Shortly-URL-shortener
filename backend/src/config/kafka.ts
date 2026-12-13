@@ -1,4 +1,6 @@
-import { randomUUID } from 'crypto';
+import { Tracking } from '../modules/business/tracking';
+import { lookupCountry } from '../utils/geoLookup';
+import { createHmac, randomUUID } from 'crypto';
 import { Kafka, Producer, logLevel } from 'kafkajs';
 import { env } from './env';
 
@@ -66,12 +68,27 @@ async function getProducer(): Promise<Producer> {
 // call site (publishClickEvent(shortCode) with no second argument) keeps compiling and
 // behaving exactly as before -- this is a widening, not a breaking change.
 export interface ClickEventContext {
+  event_id?: string;
+  tracking?: Tracking;
   userAgent?: string | null;
   referrer?: string | null;
   ipAddress?: string | null;
 }
 
-export async function publishClickEvent(shortCode: string, context: ClickEventContext = {}): Promise<void> {
+function referrerOrigin(referrer?: string | null) {
+  if (!referrer) return null;
+  try {
+    const url = new URL(referrer);
+    return ['http:', 'https:'].includes(url.protocol) ? url.origin : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function publishClickEvent(
+  shortCode: string,
+  context: ClickEventContext = {},
+): Promise<void> {
   const clickedAt = new Date().toISOString();
   const p = await getProducer();
   await p.send({
@@ -80,15 +97,30 @@ export async function publishClickEvent(shortCode: string, context: ClickEventCo
       {
         key: shortCode, // same key -> same partition -> preserves per-link ordering
         value: JSON.stringify({
-          event_id: randomUUID(),
+          event_id: context.event_id ?? randomUUID(),
           event_type: 'click.recorded',
-          schema_version: 1,
+          schema_version: 2,
+          ...context.tracking,
+          country: lookupCountry(context.ipAddress),
+          visitor_key:
+            context.tracking && context.ipAddress
+              ? createHmac('sha256', env.jwt.secret)
+                  .update(
+                    JSON.stringify([
+                      'visitor-v1',
+                      context.tracking.workspace_id,
+                      context.ipAddress,
+                      context.userAgent,
+                    ]),
+                  )
+                  .digest('hex')
+              : null,
           occurred_at: clickedAt,
           shortCode,
           clickedAt,
           userAgent: context.userAgent ?? null,
-          referrer: context.referrer ?? null,
-          ipAddress: context.ipAddress ?? null,
+          referrer: referrerOrigin(context.referrer),
+          ipAddress: null,
         }),
       },
     ],

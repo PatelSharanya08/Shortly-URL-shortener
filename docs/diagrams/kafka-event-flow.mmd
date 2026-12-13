@@ -1,0 +1,10 @@
+sequenceDiagram
+ participant API
+ participant Kafka
+ participant Consumer
+ participant PostgreSQL
+ API->>Kafka: send click keyed by shortCode
+ Kafka->>Consumer: deliver partition offset
+ Consumer->>PostgreSQL: insert enriched event on conflict do nothing
+ PostgreSQL-->>Consumer: success
+ Consumer->>Kafka: commit processed offsets

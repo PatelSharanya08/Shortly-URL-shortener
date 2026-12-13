@@ -1,3 +1,4 @@
+import { randomUUID } from 'crypto';
 import jwt, { SignOptions } from 'jsonwebtoken';
 import { env } from './env';
 import { JwtPayload } from '../types/auth.types';
@@ -16,12 +17,13 @@ export function signAccessToken(payload: JwtPayload): string {
   // this cast is necessary and safe as long as the env var is one of jwt's accepted
   // formats ("24h", "7d", etc). A malformed value throws at sign() time, not silently.
   return jwt.sign(payload, env.jwt.secret, {
+    jwtid:randomUUID(),
     expiresIn: env.jwt.expiresIn as SignOptions['expiresIn'],
   });
 }
 
-export function verifyAccessToken(token: string): JwtPayload {
+export function verifyAccessToken(token: string): JwtPayload & {exp:number} {
   // Throws JsonWebTokenError (bad signature/malformed) or TokenExpiredError -- both are
   // caught in middleware/authenticate.ts and turned into a clean 401, never a 500.
-  return jwt.verify(token, env.jwt.secret) as JwtPayload;
+  return jwt.verify(token, env.jwt.secret) as JwtPayload & {exp:number};
 }

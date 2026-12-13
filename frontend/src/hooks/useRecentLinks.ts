@@ -5,10 +5,11 @@ const STORAGE_KEY = 'shortly:recent-links';
 const MAX_STORED = 20;
 
 // Recent links are device-local and capped at twenty entries.
-export function useRecentLinks() {
+export function useRecentLinks(email:string|null) {
+  const storageKey=email ? STORAGE_KEY+':'+email : null;
   const [links, setLinks] = useState<ShortUrlResponse[]>(() => {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = storageKey ? localStorage.getItem(storageKey) : null;
       const saved: unknown = raw ? JSON.parse(raw) : [];
       if (!Array.isArray(saved)) return [];
       return saved.filter((item): item is ShortUrlResponse =>
@@ -21,12 +22,12 @@ export function useRecentLinks() {
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(links));
+      if(storageKey) localStorage.setItem(storageKey, JSON.stringify(links));
     } catch {
       // Storage full or unavailable (e.g. private browsing) — non-fatal,
       // the app still works, it just won't persist across reloads.
     }
-  }, [links]);
+  }, [links,storageKey]);
 
   function addLink(link: ShortUrlResponse) {
     setLinks((prev) => [link, ...prev.filter((l) => l.shortCode !== link.shortCode)].slice(0, MAX_STORED));

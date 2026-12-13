@@ -1,0 +1,9 @@
+flowchart TD
+ GET --> Bucket --> Cache{Redis lookup}
+ Cache -->|valid hit| Resolve
+ Cache -->|negative or expired| Missing[404]
+ Cache -->|miss or error| DB{Valid row?}
+ DB -->|no| NegativeCache --> Missing
+ DB -->|yes| Populate --> Resolve
+ Resolve --> Redirect[302]
+ Resolve --> Publish[Async send]

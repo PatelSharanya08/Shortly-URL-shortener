@@ -1,4 +1,7 @@
-export interface UrlRecord {
+import type { Tracking, Tags } from '../modules/business/tracking';
+export interface UrlRecord extends Tags {
+  workspace_id: string | null;
+  campaign_id: string | null;
   id: string; // bigint comes back as string from pg to avoid precision loss
   short_code: string;
   long_url: string;
@@ -12,6 +15,7 @@ export interface UrlRecord {
 }
 
 export interface CreateShortUrlInput {
+  campaign?: Omit<Tracking,"link_id">;
   longUrl: string;
   // New: set by url.controller.ts from req.userId (populated by the `authenticate`
   // middleware, now required on POST /shorten per url.routes.ts). Required, not optional

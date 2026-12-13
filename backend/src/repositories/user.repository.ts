@@ -9,6 +9,7 @@ export class EmailAlreadyExistsError extends Error {
 }
 
 interface UserRow {
+  name: string;
   id: string; // UUID
   email: string;
   password_hash: string;
@@ -16,16 +17,16 @@ interface UserRow {
 }
 
 function toAuthUser(row: UserRow): AuthUser {
-  return { id: row.id, email: row.email, createdAt: row.created_at };
+  return { name: row.name, id: row.id, email: row.email, createdAt: row.created_at };
 }
 
 export const userRepository = {
-  async create(email: string, passwordHash: string): Promise<AuthUser> {
+  async create(name: string, email: string, passwordHash: string): Promise<AuthUser> {
     try {
       const result = await pool.query<UserRow>(
-        `INSERT INTO users (email, password_hash) VALUES ($1, $2)
-         RETURNING id, email, password_hash, created_at`,
-        [email, passwordHash]
+        `INSERT INTO users (email, password_hash, name) VALUES ($1, $2, $3)
+         RETURNING id, name, email, password_hash, created_at`,
+        [email, passwordHash, name]
       );
       return toAuthUser(result.rows[0]);
     } catch (err: any) {
@@ -39,7 +40,7 @@ export const userRepository = {
 
   async findByEmail(email: string): Promise<(AuthUser & { passwordHash: string }) | null> {
     const result = await pool.query<UserRow>(
-      `SELECT id, email, password_hash, created_at FROM users WHERE email = $1`,
+      `SELECT id, name, email, password_hash, created_at FROM users WHERE email = $1`,
       [email]
     );
     if (result.rows.length === 0) return null;

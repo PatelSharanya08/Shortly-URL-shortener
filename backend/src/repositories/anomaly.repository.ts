@@ -35,7 +35,7 @@ export const anomalyRepository = {
          AND EXISTS (
            SELECT 1 FROM click_events ce
            JOIN urls u ON u.short_code = ce.short_code
-           WHERE ce.ip_address = a.ip_address
+           WHERE u.workspace_id IS NULL AND ce.ip_address = a.ip_address
              AND u.user_id = $1
              AND ce.clicked_at BETWEEN a.window_start AND a.window_end
          )

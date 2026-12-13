@@ -1,4 +1,5 @@
 export interface RegisterRequestBody {
+  name: string;
   email: string;
   password: string;
 }
@@ -14,6 +15,7 @@ export interface JwtPayload {
 }
 
 export interface AuthUser {
+  name: string;
   id: string; // UUID
   email: string;
   createdAt: Date;

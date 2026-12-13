@@ -1,5 +1,6 @@
 import express from 'express';
 import cors from 'cors';
+import businessRoutes,{ingestion} from './modules/business/routes';
 import urlRoutes from './routes/url.routes';
 import authRoutes from './routes/auth.routes';
 import analyticsRoutes from './routes/analytics.routes';
@@ -33,6 +34,8 @@ export function createApp() {
   app.use('/api/v1/auth', authRoutes);
   app.use('/api/v1/analytics', analyticsRoutes);
 
+  app.use('/api/v1/events',ingestion);
+  app.use('/api/v1/workspaces',businessRoutes);
   app.use(urlRoutes);
 
   // Must be registered last — Express identifies error middleware

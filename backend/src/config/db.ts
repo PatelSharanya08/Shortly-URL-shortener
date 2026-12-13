@@ -1,5 +1,7 @@
-import { Pool } from 'pg';
+import { Pool, types } from 'pg';
 import { env } from './env';
+// Calendar dates have no timezone. Preserve YYYY-MM-DD across the HTTP boundary.
+types.setTypeParser(1082, value => value);
 
 // A connection pool, not a single connection: Postgres connections are
 // expensive to open. The pool keeps a set of them warm and hands them

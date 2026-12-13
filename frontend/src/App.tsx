@@ -2,17 +2,19 @@ import { useEffect, useState } from 'react';
 import { ShortenForm } from './components/ShortenForm';
 import { RecentLinks } from './components/RecentLinks';
 import { AuthForm } from './components/AuthForm';
+import { Management } from './pages/Management';
 import { Dashboard } from './pages/Dashboard';
 import { useRecentLinks } from './hooks/useRecentLinks';
 import { useAuth } from './hooks/useAuth';
 import { checkHealth } from './api/client';
 
 function App() {
-  const { links, addLink } = useRecentLinks();
+  const [logoutError, setLogoutError] = useState('');
+
   const [online, setOnline] = useState<boolean | null>(null);
-  const { isAuthenticated, email, logout } = useAuth();
+  const { isAuthenticated, profileError, email, logout, login, register } = useAuth();
   // 'shorten' = original hero + form + recent links; 'dashboard' = new analytics view.
-  const [view, setView] = useState<'shorten' | 'dashboard'>('shorten');
+  const [view, setView] = useState<'shorten' | 'dashboard' | 'management'>('management');
 
   useEffect(() => {
     let cancelled = false;
@@ -40,7 +42,7 @@ function App() {
         <div className="brand">
           shortly<span className="brand-mark">.</span>
         </div>
-        <AuthForm onSuccess={() => {}} />
+        <AuthForm login={login} register={register} />
       </div>
     );
   }
@@ -53,6 +55,9 @@ function App() {
         </div>
 
         <nav className="view-toggle">
+          <button className="view-toggle-btn" onClick={() => setView('management')}>
+            Workspaces
+          </button>
           <button
             className={view === 'shorten' ? 'view-toggle-btn active' : 'view-toggle-btn'}
             onClick={() => setView('shorten')}
@@ -73,38 +78,50 @@ function App() {
         </div>
 
         <div className="account">
-          {/* email is only populated right after login/register in this session -- see
-              the note in useAuth.ts about JWT decoding being the fix for "populate on
-              page refresh" if that gap matters to you. */}
+          {profileError && <span role="alert">{profileError}</span>}
           {email && <span className="account-email">{email}</span>}
-          <button className="account-logout" onClick={logout}>
+          <button
+            className="account-logout"
+            onClick={() =>
+              logout().catch(() => setLogoutError('Logout failed. Check the connection and retry.'))
+            }
+          >
             Log out
           </button>
+          {logoutError && <span role="alert">{logoutError}</span>}
         </div>
       </header>
 
-      {view === 'dashboard' ? (
+      {view === 'management' ? (
+        <Management />
+      ) : view === 'dashboard' ? (
         <Dashboard />
       ) : (
-        <>
-          <main className="hero">
-            <p className="eyebrow">Link routing</p>
-            <h1 className="headline">
-              Route any link. <em>Track every click.</em>
-            </h1>
-            <p className="subhead">
-              Paste a destination URL and get back a short one, backed by Redis caching,
-              idempotent writes, and a Kafka-driven click pipeline.
-            </p>
-
-            <ShortenForm onCreated={addLink} />
-          </main>
-
-          <RecentLinks links={links} />
-        </>
+        <PersonalLinks key={email ?? ''} email={email} />
       )}
     </div>
   );
 }
 
+function PersonalLinks({ email }: { email: string | null }) {
+  const { links, addLink } = useRecentLinks(email);
+  return (
+    <>
+      <main className="hero">
+        <p className="eyebrow">Link routing</p>
+        <h1 className="headline">
+          Route any link. <em>Track every click.</em>
+        </h1>
+        <p className="subhead">
+          Paste a destination URL and get back a short one, backed by Redis caching, idempotent
+          writes, and a Kafka-driven click pipeline.
+        </p>
+
+        <ShortenForm onCreated={addLink} />
+      </main>
+
+      <RecentLinks links={links} />
+    </>
+  );
+}
 export default App;

@@ -25,12 +25,12 @@ function assertValidCredentials(email: string, password: string): void {
 }
 
 export const authService = {
-  async register(email: string, password: string): Promise<{ user: AuthUser; token: string }> {
+  async register(name: string, email: string, password: string): Promise<{ user: AuthUser; token: string }> {
     assertValidCredentials(email, password);
     const passwordHash = await hashPassword(password);
     // EmailAlreadyExistsError propagates from the repository's 23505 handling above;
     // let the controller map it to a 409, same as your idempotency conflict responses.
-    const user = await userRepository.create(email, passwordHash);
+    const user = await userRepository.create(name, email, passwordHash);
     const token = signAccessToken({ userId: user.id, email: user.email });
     return { user, token };
   },
@@ -47,7 +47,7 @@ export const authService = {
       throw new InvalidCredentialsError();
     }
     const token = signAccessToken({ userId: record.id, email: record.email });
-    return { user: { id: record.id, email: record.email, createdAt: record.createdAt }, token };
+    return { user: { id: record.id, name: record.name, email: record.email, createdAt: record.createdAt }, token };
   },
 };
 

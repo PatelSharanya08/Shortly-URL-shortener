@@ -1,0 +1,5 @@
+flowchart TD
+  Form --> Membership --> Campaign[Campaign scoped by workspace]
+  Campaign --> Validate[Validate destination and UTM settings]
+  Validate --> Snowflake --> Base62 --> Insert[Insert one urls row]
+  Insert --> View[campaign_links view] --> Preview[Short URL and tracking URL]

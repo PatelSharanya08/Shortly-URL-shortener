@@ -1,0 +1,8 @@
+flowchart TD
+ POST --> Authenticate --> RateLimit --> Validate --> Key{Idempotency key?}
+ Key -->|absent| Generate
+ Key -->|present| Lock{SET NX}
+ Lock -->|acquired| Generate --> Base62 --> Insert --> Response
+ Lock -->|occupied| Compare{Matching completed request?}
+ Compare -->|yes| Replay
+ Compare -->|no| Conflict

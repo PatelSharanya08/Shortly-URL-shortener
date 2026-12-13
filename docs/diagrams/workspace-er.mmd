@@ -1,0 +1,10 @@
+erDiagram
+ USERS ||--o{ WORKSPACE_MEMBERS : joins
+ WORKSPACES ||--o{ WORKSPACE_MEMBERS : authorizes
+ WORKSPACES ||--o{ CAMPAIGNS : owns
+ USERS ||--o{ URLS : creates
+ CAMPAIGNS o|--o{ URLS : groups
+ URLS o|--o{ CLICK_EVENTS : tracks
+ CAMPAIGNS ||--o{ CONVERSION_EVENTS : receives
+ CLICK_EVENTS o|--o{ CONVERSION_EVENTS : attributes
+ CAMPAIGNS ||--o{ CAMPAIGN_SPEND : costs

@@ -17,11 +17,11 @@ interface AuthResponse {
 // register/login now throw the SAME ApiRequestError your client.ts already uses for
 // createShortUrl/getUrlStats, instead of a generic Error -- one consistent error shape
 // across every API call in the app, not two different conventions.
-async function postAuth(path: string, email: string, password: string): Promise<AuthResponse> {
+async function postAuth(path: string, email: string, password: string, name?: string): Promise<AuthResponse> {
   const res = await fetch(`${API_BASE_URL}${path}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email, password }),
+    body: JSON.stringify({ email, password, name }),
   });
   const body = await res.json();
   if (!res.ok) {
@@ -30,8 +30,8 @@ async function postAuth(path: string, email: string, password: string): Promise<
   return body as AuthResponse;
 }
 
-export async function register(email: string, password: string): Promise<AuthResponse> {
-  const data = await postAuth('/api/v1/auth/register', email, password);
+export async function register(email: string, password: string, name: string): Promise<AuthResponse> {
+  const data = await postAuth('/api/v1/auth/register', email, password, name);
   setToken(data.token);
   return data;
 }

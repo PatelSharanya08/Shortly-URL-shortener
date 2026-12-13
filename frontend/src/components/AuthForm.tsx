@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from 'react';
-import { useAuth } from '../hooks/useAuth';
 
 interface AuthFormProps {
-  onSuccess: () => void;
+  login: (email: string, password: string) => Promise<void>;
+  register: (email: string, password: string, name: string) => Promise<void>;
 }
 
 /**
@@ -13,13 +13,13 @@ interface AuthFormProps {
  * BEM-ish classes (.shorten-form, .ticket, etc.), and .form-error specifically is REUSED
  * from ShortenForm's existing error styling rather than redefined here.
  */
-export function AuthForm({ onSuccess }: AuthFormProps) {
+export function AuthForm({ login, register }: AuthFormProps) {
   const [mode, setMode] = useState<'login' | 'register'>('login');
+  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const { login, register } = useAuth();
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -29,9 +29,8 @@ export function AuthForm({ onSuccess }: AuthFormProps) {
       if (mode === 'login') {
         await login(email, password);
       } else {
-        await register(email, password);
+        await register(email, password, name);
       }
-      onSuccess();
     } catch (err) {
       // ApiRequestError (thrown by authClient.ts, same shape client.ts already uses) has
       // a real message from the backend's ApiError contract -- real user-facing copy,
@@ -46,6 +45,17 @@ export function AuthForm({ onSuccess }: AuthFormProps) {
     <form onSubmit={handleSubmit} className="auth-form">
       <h2 className="auth-form-title">{mode === 'login' ? 'Sign in' : 'Create an account'}</h2>
 
+      {mode === 'register' && (
+        <label className="auth-form-field">
+          Name
+          <input
+            className="auth-form-input"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            required
+          />
+        </label>
+      )}
       <label className="auth-form-field">
         Email
         <input

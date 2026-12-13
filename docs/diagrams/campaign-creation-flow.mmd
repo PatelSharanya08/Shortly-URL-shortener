@@ -1,0 +1,9 @@
+sequenceDiagram
+ participant Browser
+ participant API
+ participant PG
+ Browser->>API: POST workspace campaigns with bearer token
+ API->>PG: Check revocation and workspace membership
+ API->>API: Require write role and validate campaign
+ API->>PG: Insert with workspace and authenticated creator
+ PG-->>Browser: Campaign via API (201)

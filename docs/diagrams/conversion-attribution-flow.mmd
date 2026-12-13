@@ -1,0 +1,10 @@
+flowchart TD
+  Checkout --> Verify[Authorize workspace writer]
+  Verify --> Validate[Validate campaign or link]
+  Validate --> Anchor{Observed click ID in workspace?}
+  Anchor -->|yes| Match[Latest eligible click in requested scope and window]
+  Anchor -->|no| Unattributed
+  Match -->|found| Attributed
+  Match -->|none| Unattributed
+  Attributed --> Store[Insert conversion by workspace and event ID]
+  Unattributed --> Store

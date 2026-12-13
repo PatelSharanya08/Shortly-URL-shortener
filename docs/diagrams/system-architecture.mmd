@@ -1,0 +1,9 @@
+flowchart LR
+  Browser[React management and personal shortener] --> API[Express API]
+  Checkout[Authenticated business integration] --> API
+  Visitor --> Redirect[Public redirect]
+  API --> PG[(PostgreSQL)]
+  Redirect --> Cache[(Redis)]
+  Redirect --> PG
+  Redirect --> Kafka[link.clicked]
+  Kafka --> Consumer --> PG

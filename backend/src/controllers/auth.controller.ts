@@ -10,8 +10,8 @@ export const authController = {
   ): Promise<void> {
     try {
       const { email, password } = req.body;
-      const { user, token } = await authService.register(email, password);
-      res.status(201).json({ user: { id: user.id, email: user.email, createdAt: user.createdAt }, token });
+      const { user, token } = await authService.register(req.body.name, email, password);
+      res.status(201).json({ user, token });
     } catch (err) {
       if (err instanceof EmailAlreadyExistsError) {
         res.status(409).json({ error: 'email_already_registered', message: err.message });
@@ -34,7 +34,7 @@ export const authController = {
     try {
       const { email, password } = req.body;
       const { user, token } = await authService.login(email, password);
-      res.status(200).json({ user: { id: user.id, email: user.email, createdAt: user.createdAt }, token });
+      res.status(200).json({ user, token });
     } catch (err) {
       if (err instanceof InvalidCredentialsError) {
         res.status(401).json({ error: 'invalid_credentials', message: err.message });

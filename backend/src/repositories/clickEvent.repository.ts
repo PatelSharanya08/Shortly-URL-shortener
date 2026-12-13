@@ -3,6 +3,9 @@ import { pool } from '../config/db'; // adjust to your actual pg pool export
 export type DeviceType = 'desktop' | 'mobile' | 'tablet' | 'bot' | 'unknown';
 
 export interface ClickEventInput {
+  extra: Partial<import('../modules/business/tracking').Tracking> & { visitor_key?: string | null };
+  browser?: string;
+  os?: string;
   eventId: string;
   shortCode: string;
   clickedAt: Date;
@@ -35,8 +38,8 @@ export const clickEventRepository = {
   async insert(event: ClickEventInput): Promise<void> {
     await pool.query(
       `INSERT INTO click_events
-         (short_code, clicked_at, user_agent, device_type, country, referrer, ip_address, event_id)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8) ON CONFLICT (event_id) DO NOTHING`,
+         (short_code, clicked_at, user_agent, device_type, country, referrer, ip_address, event_id,workspace_id,campaign_id,link_id,visitor_key,browser,operating_system,utm_source,utm_medium,utm_campaign)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8,$9,$10,$11,$12,$13,$14,$15,$16,$17) ON CONFLICT (event_id) DO NOTHING`,
       [
         event.shortCode,
         event.clickedAt,
@@ -46,7 +49,16 @@ export const clickEventRepository = {
         event.referrer,
         event.ipAddress,
         event.eventId,
-      ]
+        event.extra.workspace_id,
+        event.extra.campaign_id,
+        event.extra.link_id,
+        event.extra.visitor_key,
+        event.browser,
+        event.os,
+        event.extra.utm_source,
+        event.extra.utm_medium,
+        event.extra.utm_campaign,
+      ],
     );
   },
 
@@ -62,10 +74,10 @@ export const clickEventRepository = {
       `SELECT ce.device_type AS "deviceType", count(*)::int AS clicks
        FROM click_events ce
        JOIN urls u ON u.short_code = ce.short_code
-       WHERE u.user_id = $1 AND ($2::text IS NULL OR ce.short_code = $2)
+       WHERE u.workspace_id IS NULL AND u.user_id = $1 AND ($2::text IS NULL OR ce.short_code = $2)
        GROUP BY ce.device_type
        ORDER BY clicks DESC`,
-      [userId, shortCode ?? null]
+      [userId, shortCode ?? null],
     );
     return result.rows;
   },
@@ -75,10 +87,10 @@ export const clickEventRepository = {
       `SELECT ce.country, count(*)::int AS clicks
        FROM click_events ce
        JOIN urls u ON u.short_code = ce.short_code
-       WHERE u.user_id = $1 AND ($2::text IS NULL OR ce.short_code = $2)
+       WHERE u.workspace_id IS NULL AND u.user_id = $1 AND ($2::text IS NULL OR ce.short_code = $2)
        GROUP BY ce.country
        ORDER BY clicks DESC`,
-      [userId, shortCode ?? null]
+      [userId, shortCode ?? null],
     );
     return result.rows;
   },
@@ -88,10 +100,10 @@ export const clickEventRepository = {
       `SELECT coalesce(ce.referrer, 'direct') AS referrer, count(*)::int AS clicks
        FROM click_events ce
        JOIN urls u ON u.short_code = ce.short_code
-       WHERE u.user_id = $1 AND ($2::text IS NULL OR ce.short_code = $2)
+       WHERE u.workspace_id IS NULL AND u.user_id = $1 AND ($2::text IS NULL OR ce.short_code = $2)
        GROUP BY coalesce(ce.referrer, 'direct')
        ORDER BY clicks DESC`,
-      [userId, shortCode ?? null]
+      [userId, shortCode ?? null],
     );
     return result.rows;
   },
@@ -103,7 +115,7 @@ export const clickEventRepository = {
   async getTimeSeries(
     userId: string,
     interval: 'hour' | 'day',
-    shortCode?: string
+    shortCode?: string,
   ): Promise<TimeSeriesPoint[]> {
     // interval is developer-controlled (validated in the controller against an allowlist
     // below), never interpolated from raw user input, so this is safe from SQL injection
@@ -113,10 +125,10 @@ export const clickEventRepository = {
       `SELECT date_trunc('${interval}', ce.clicked_at) AS bucket, count(*)::int AS clicks
        FROM click_events ce
        JOIN urls u ON u.short_code = ce.short_code
-       WHERE u.user_id = $1 AND ($2::text IS NULL OR ce.short_code = $2)
+       WHERE u.workspace_id IS NULL AND u.user_id = $1 AND ($2::text IS NULL OR ce.short_code = $2)
        GROUP BY bucket
        ORDER BY bucket ASC`,
-      [userId, shortCode ?? null]
+      [userId, shortCode ?? null],
     );
     return result.rows;
   },
@@ -131,7 +143,7 @@ export const clickEventRepository = {
   async countForShortCode(shortCode: string): Promise<number> {
     const result = await pool.query<{ count: string }>(
       `SELECT count(*) FROM click_events WHERE short_code = $1`,
-      [shortCode]
+      [shortCode],
     );
     return parseInt(result.rows[0].count, 10);
   },
@@ -139,8 +151,8 @@ export const clickEventRepository = {
   /** Used by the ownership check in analytics.service.ts before scoping any query to a shortCode. */
   async isOwnedByUser(shortCode: string, userId: string): Promise<boolean> {
     const result = await pool.query(
-      `SELECT 1 FROM urls WHERE short_code = $1 AND user_id = $2`,
-      [shortCode, userId]
+      `SELECT 1 FROM urls WHERE workspace_id IS NULL AND short_code = $1 AND user_id = $2`,
+      [shortCode, userId],
     );
     return (result.rowCount ?? 0) > 0;
   },

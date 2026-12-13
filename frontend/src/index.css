@@ -693,3 +693,13 @@ button {
   min-height: 100vh;
   gap: 24px;
 }
+.business { max-width: 72rem; margin: 2rem auto; overflow-wrap: anywhere; }
+.business section,.business details,.business article { margin: 1rem 0; padding: 1rem; border: 1px solid currentColor; border-radius: .4rem; }
+.business-form,.business-nav { display:flex; flex-wrap:wrap; align-items:end; gap:.8rem; margin:1rem 0; }
+.business-form h3 { width:100%; }
+.business label { display:inline-grid; gap:.25rem; margin:.35rem; }
+.business input,.business select,.business button { font:inherit; padding:.45rem .65rem; border-radius:.3rem; }
+.business button,.business summary { cursor:pointer; }
+.business button[aria-pressed=true] { background:var(--stamp); color:#181818; }
+.business-scroll {overflow-x:auto;}
+.business th,.business td { padding:.4rem; text-align:left; }
