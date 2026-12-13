@@ -40,3 +40,5 @@ Start with the [Phase 1 walkthrough](phases/phase-1-campaign-management.md) for 
 [Phase 2 setup, metric definitions, aggregation design and interview walkthrough](phases/phase-2-campaign-analytics.md).
 
 [Phase 3 traffic quality, worker setup and scoring policy](phases/phase-3-traffic-quality.md) ? [Processing diagram](diagrams/traffic-quality-flow.mmd)
+
+[Phase 4 campaign intelligence and operator guide](phases/phase-4-campaign-intelligence.md) | [Supervisor graph](diagrams/campaign-investigation.mmd)

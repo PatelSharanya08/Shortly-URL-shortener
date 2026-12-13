@@ -1,0 +1,12 @@
+flowchart TD
+  UI[Workspace question and scope] --> API[Express authorization and run record]
+  API --> Interpret[LangGraph intent node]
+  Interpret --> Supervisor
+  Supervisor -->|needs more evidence| Tool[Read-only tool dispatcher]
+  Tool --> Existing[Phase 2 report / Phase 3 quality / change history]
+  Existing --> State[Scoped evidence or tool error]
+  State --> Supervisor
+  Supervisor -->|sufficient evidence or no unused relevant tool| Findings[Observations, hypotheses, recommendations]
+  Findings --> Store[(Investigation and pending recommendations)]
+  Store --> Reviewer[Owner or admin review]
+  Reviewer --> Decision[(Decision only)]

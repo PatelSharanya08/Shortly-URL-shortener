@@ -709,3 +709,7 @@ button {
 .performance-kpis h3 {margin:0;font-size:.95rem;}
 .performance-kpis strong {font-size:1.35rem;}
 .performance section {min-width:0;}
+
+.intelligence pre {white-space:pre-wrap;overflow-wrap:anywhere;max-height:24rem;overflow:auto;}
+.intelligence .investigation-question {flex:1 1 100%;}
+.intelligence textarea {font:inherit;padding:.65rem;}

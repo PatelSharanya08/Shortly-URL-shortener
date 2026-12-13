@@ -1,3 +1,4 @@
+import {intelligenceRoutes} from '../intelligence/routes';
 import {qualityRoutes} from '../quality/routes';
 import {analyticsRoutes} from '../analytics/routes';
 import { authorizeWorkspace } from '../../middleware/authorizeWorkspace';
@@ -36,6 +37,7 @@ router.post('/', async (req, res) => {
 });
 router.use('/:workspaceId', authorizeWorkspace);
 const tenant = Router();
+tenant.use('/intelligence',intelligenceRoutes);
 tenant.use('/analytics',analyticsRoutes);
 tenant.use('/traffic-quality',qualityRoutes);
 router.use('/:workspaceId', tenant);

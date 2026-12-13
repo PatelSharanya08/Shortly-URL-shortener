@@ -4,6 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "intelligence:install": "python -m pip install -r ../intelligence/requirements.txt",
     "quality:assess": "python ../ml/traffic_quality.py",
     "analytics:daily": "ts-node src/jobs/campaign-daily.ts",
     "dev": "ts-node-dev --respawn --transpile-only src/server.ts",

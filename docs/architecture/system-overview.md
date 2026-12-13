@@ -21,3 +21,7 @@ Overview and Campaign analytics now read the workspace-scoped performance API. I
 ## Phase 3 traffic quality
 
 The management application adds a tenant-scoped traffic-quality report. A separate Python worker scores five-minute campaign windows after Kafka consumption. PostgreSQL retains the current assessment and the exact click rows it covered. Raw click counts continue to include all campaign traffic. See the [worker guide](../phases/phase-3-traffic-quality.md) and [data-flow diagram](../diagrams/traffic-quality-flow.mmd).
+
+## Recommend-only campaign intelligence
+
+Express hosts authorization, analytical tools and persistence. One Python LangGraph subprocess directs the investigation over a fixed read-only protocol. Phase 2 supplies business metrics and Phase 3 supplies traffic evidence. The UI shows observations, hypotheses, evidence limits and a separate recommendation review workflow. [Phase 4 architecture](../phases/phase-4-campaign-intelligence.md).

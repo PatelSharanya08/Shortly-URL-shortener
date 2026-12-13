@@ -17,10 +17,10 @@ const query = z
   })
   .strict();
 export const qualityRoutes = Router();
-qualityRoutes.get('/', async (req, res) => {
-  const q = query.parse(req.query);
+export async function trafficQualityReport(workspace:string,input:unknown) {
+  const q = query.parse(input);
   dates.parse(q);
-  const workspace = res.locals.w;
+
   if (q.campaign)
     await one('SELECT id FROM campaigns WHERE workspace_id=$1 AND id=$2', [workspace, q.campaign]);
   if (q.link)
@@ -69,10 +69,11 @@ qualityRoutes.get('/', async (req, res) => {
     }),
     { clicks: 0, assessed: 0, flagged: 0 },
   );
-  res.json({
+  return {
     totals,
     groups,
     assessments: details.slice(0, 30),
     nextOffset: details.length > 30 ? q.offset + 30 : null,
-  });
-});
+  };
+}
+qualityRoutes.get('/',async(req,res)=>{res.json(await trafficQualityReport(res.locals.w,req.query));});

@@ -75,3 +75,16 @@ Live report example: `GET /api/v1/workspaces/{workspaceId}/analytics/report?from
 GET /api/v1/workspaces/{workspaceId}/traffic-quality requires bearer authentication and membership (viewer is sufficient). Supply inclusive from and to dates. Optional filters are campaign (UUID), link (decimal ID), source (UTM source), classification and offset. Classification accepts normal, suspicious, likely_automated, unknown and unassessed. The API returns totals (clicks, assessed, flagged), grouped click counts and up to 30 assessments with nextOffset. Flagged combines suspicious and likely_automated. Groups cover classification, risk band, local day, campaign, link, source, device and country. The highest risk scores appear first in the evidence page. Each record includes the timestamp, campaign window start, full features, matching clicks, signals, model and policy. A workspace without observations returns zero counts and empty arrays. An existing click without a worker result remains unassessed.
 
 GET /api/v1/workspaces/{workspaceId}/analytics/report also returns trafficQuality.current and trafficQuality.previous, each containing assessedClicks and flaggedClicks under the same report filters. These are additional coverage counts. CSV exports and daily snapshots keep their Phase 2 activity contract.
+
+## Workspace intelligence
+
+Under /api/v1/workspaces/{workspaceId}/intelligence, authentication and membership are required.
+
+| Method and path | Request | Response |
+|---|---|---|
+| POST /investigations | {"question":"Why did ROAS decline?","from":"2026-12-01","to":"2026-12-07"} plus optional campaign UUID | 201 with persisted run, status, trace, evidence-linked findings and recommendations. Inspect status for worker or evidence failures. |
+| GET /investigations?offset=0 | Optional nonnegative offset | Up to 30 summaries, most recent first. |
+| GET /investigations/{id} | Workspace-scoped ID | Full run and current recommendation decisions. |
+| PATCH /recommendations/{id} | {"decision":"approved"}, rejected or dismissed | Decision and timestamp; 409 for a conflicting final decision. |
+
+Dates follow Phase 2 report validation. Viewers can read. Starting a run requires write access; recording a decision requires owner or admin. An inaccessible investigation or recommendation returns 404. [Graph and tool schemas](../phases/phase-4-campaign-intelligence.md).

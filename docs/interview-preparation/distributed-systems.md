@@ -27,3 +27,17 @@
 **What if the model or worker is down?** Model failures leave a recorded rules-only result. A stopped worker leaves new clicks unassessed; the consumer and redirect proceed independently. A rerun replaces each window and attaches only the click rows it read.
 
 **Why avoid a second Kafka consumer and a model-serving API?** Historical training and repeatable window reads already need persisted events. A PostgreSQL batch job provides both at the cost of detection lag. An independently versioned artifact and queue-based inference could become useful if timeliness or audit requirements change.
+
+## Campaign intelligence
+
+**What distinguishes the agent from an analytical function?** campaignReport accepts fixed filters and returns metrics. The supervisor decides its next read after seeing results. Falling conversions can add device and channel comparisons; flagged clicks can add quality evidence. The same graph can finish an unrelated question without reading business data.
+
+**Why LangGraph and one supervisor?** Conditional edges and explicit shared state make branching and termination inspectable. The eight functions already have narrow data responsibilities. Giving each a separate agent would add orchestration and more opportunities for metric definitions to diverge.
+
+**What is a root cause here?** The system can establish a measured decline and name the numerator and denominator that changed. It can propose a hypothesis about source mix or checkout linkage. Observational data alone cannot establish which marketing intervention caused the change.
+
+**How does a reviewer verify a recommendation?** Follow its evidence references to the persisted tool outputs for that run. Compare scopes, dates, nulls and assessment coverage. Read the rationale and next steps before approving, rejecting or dismissing. Approval is an audited database write to a recommendation record.
+
+**Why log transitions and tokens?** Tool names, inputs, outputs and durations explain what happened and where latency was spent. Reported model token counts help compare planner overhead. The deterministic path needs no inference. No reliable hosting price is inferred from local-model token counts.
+
+**What happens if a tool fails or two reviewers disagree?** A failed tool is marked unavailable; independent reads can still support partial findings. Recommendation decisions use an atomic pending-state update. Identical retries replay the decision, while a different later decision receives a conflict.
