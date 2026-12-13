@@ -1,0 +1,14 @@
+flowchart LR
+  Redirect -->|async click| Kafka --> Consumer --> Clicks[(click_events)]
+  Clicks --> Features[Five-minute campaign windows]
+  Conversions[(conversion_events)] --> Features
+  Features --> History[Earlier workspace history]
+  Features --> Target[Completed target windows]
+  History --> Forest[Isolation Forest when available]
+  Target --> Rules[Thresholds and campaign baseline]
+  Forest --> Score[Hybrid assessment]
+  Rules --> Score
+  Score --> Assessments[(traffic_assessments)]
+  Score -->|attach assessed click IDs| Clicks
+  Assessments --> Report[Authorized quality and analytics APIs]
+  Clicks --> Report --> Dashboard

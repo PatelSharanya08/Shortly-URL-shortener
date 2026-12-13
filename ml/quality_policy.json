@@ -1,0 +1,15 @@
+{
+  "min_clicks": 5,
+  "peak_per_min": 60,
+  "max_repeats": 15,
+  "median_gap": 0.4,
+  "ua_share": 0.5,
+  "concentration": 0.95,
+  "concentration_min": 30,
+  "spike_multiple": 5,
+  "baseline_windows": 6,
+  "training_windows": 32,
+  "ml_points": 25,
+  "suspicious": 25,
+  "likely_automated": 65
+}

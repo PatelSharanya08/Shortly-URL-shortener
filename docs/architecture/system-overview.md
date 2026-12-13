@@ -13,3 +13,11 @@ Originally a cache hit returned a raw destination for up to 24 hours without con
 ## Phase 1 implementation
 
 The authenticated management UI selects a workspace. Express verifies membership on each business request. PostgreSQL owns campaigns, spend, conversions and link associations. The public redirect loads a Phase 1 cache entry or a urls row, then publishes a version 2 click. Personal shortening remains available separately. The Phase 0 sections above describe the earlier release. See [Phase 1 setup and walkthrough](../phases/phase-1-campaign-management.md).
+
+## Phase 2 reporting
+
+Overview and Campaign analytics now read the workspace-scoped performance API. It combines persisted clicks, conversions and spend in PostgreSQL. The separate daily rebuild job shares the aggregate definitions. The redirect and Kafka consumer remain independent of reporting. [Phase 2 architecture](../phases/phase-2-campaign-analytics.md).
+
+## Phase 3 traffic quality
+
+The management application adds a tenant-scoped traffic-quality report. A separate Python worker scores five-minute campaign windows after Kafka consumption. PostgreSQL retains the current assessment and the exact click rows it covered. Raw click counts continue to include all campaign traffic. See the [worker guide](../phases/phase-3-traffic-quality.md) and [data-flow diagram](../diagrams/traffic-quality-flow.mmd).

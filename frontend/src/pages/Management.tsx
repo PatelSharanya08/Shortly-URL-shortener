@@ -1,7 +1,9 @@
+import { TrafficQuality } from './TrafficQuality';
+import { Performance } from './Performance';
 import { useEffect, useState } from 'react';
 import { business, type RecordData as Row } from '../api/business';
 import { BusinessForm, type Field } from '../components/BusinessForm';
-const sections = ['Overview', 'Campaigns', 'Links', 'Conversions', 'Spend', 'Settings'];
+const sections = ['Overview', 'Campaign analytics', 'Traffic quality', 'Campaigns', 'Links', 'Conversions', 'Spend', 'Settings'];
 const workspaceFields: Field[] = ['name', 'business_name', 'timezone', 'currency'].map((key) => ({
   key,
 }));
@@ -157,16 +159,10 @@ function Workspace({ w, onChange }: { w: Row; onChange: () => void }) {
         ))}
       </nav>
       <h2>{tab}</h2>
-      {tab === 'Overview' ? (
-        <>
-          <p>
-            {w.business_name} / {w.currency} / {w.timezone}
-          </p>
-          <p>
-            {list.loading ? 'Loading campaigns...' : list.error || list.rows.length + ' campaigns'}
-          </p>
-        </>
-      ) : tab === 'Settings' ? (
+      {tab === 'Overview' || tab === 'Campaign analytics' ? (
+        list.loading ? <p>Loading campaigns...</p> : list.error ? <p role="alert">{list.error}</p> :
+        <Performance key={w.id+tab} workspace={w} campaigns={list.rows} dedicated={tab==='Campaign analytics'}/>
+      ) : tab === 'Traffic quality' ? (list.loading ? <p>Loading campaigns...</p> : list.error ? <p role="alert">{list.error}</p> : <TrafficQuality workspace={w} campaigns={list.rows}/>) : tab === 'Settings' ? (
         <>
           <p>
             {w.name} / {w.business_name} / {w.timezone} / {w.currency} / {w.role}

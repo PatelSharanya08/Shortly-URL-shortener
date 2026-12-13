@@ -1,3 +1,5 @@
+import {qualityRoutes} from '../quality/routes';
+import {analyticsRoutes} from '../analytics/routes';
 import { authorizeWorkspace } from '../../middleware/authorizeWorkspace';
 import express, { Router, ErrorRequestHandler } from 'express';
 import { z } from 'zod';
@@ -34,6 +36,8 @@ router.post('/', async (req, res) => {
 });
 router.use('/:workspaceId', authorizeWorkspace);
 const tenant = Router();
+tenant.use('/analytics',analyticsRoutes);
+tenant.use('/traffic-quality',qualityRoutes);
 router.use('/:workspaceId', tenant);
 tenant.get('/', async (_req, res) => {
   res.json(await one('SELECT * FROM workspaces WHERE id=$1', [res.locals.w]));

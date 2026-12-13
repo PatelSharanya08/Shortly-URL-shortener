@@ -703,3 +703,9 @@ button {
 .business button[aria-pressed=true] { background:var(--stamp); color:#181818; }
 .business-scroll {overflow-x:auto;}
 .business th,.business td { padding:.4rem; text-align:left; }
+
+.performance-kpis {display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.75rem;margin:1rem 0;}
+.business .performance-kpis article {margin:0;display:grid;gap:.35rem;}
+.performance-kpis h3 {margin:0;font-size:.95rem;}
+.performance-kpis strong {font-size:1.35rem;}
+.performance section {min-width:0;}

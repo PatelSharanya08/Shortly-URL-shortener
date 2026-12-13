@@ -57,3 +57,21 @@ date,campaign_name,amount,currency,source,external_reference
 ```
 
 An absent source defaults to csv_import. Column names are case sensitive; campaign names match exactly after trimming CSV field whitespace. Duplicate source/reference pairs skip an insert within the same campaign. Validation errors in JSON requests return 400, missing credentials return 401, insufficient role returns 403 and resources outside the caller's workspace return 404.
+
+## Workspace performance reporting
+
+All three endpoints require bearer authentication and workspace membership. Viewer access is sufficient. W denotes /api/v1/workspaces/{workspaceId}. A campaign or link outside that scope returns 404.
+
+| GET endpoint | Response |
+|---|---|
+| W/analytics/report | Live JSON with timezone, currency, period, previousPeriod, current, previous, changePercent, series and breakdowns. |
+| W/analytics/report.csv | Same filters and metric engine. Downloads one row per time bucket, with empty cells for unavailable numbers. |
+| W/analytics/daily | Stored campaign-day snapshots. Required query parameters are campaign, from and to. Empty array if no matching rows have been rebuilt. |
+
+Live report example: `GET /api/v1/workspaces/{workspaceId}/analytics/report?from=2026-12-01&to=2026-12-07&interval=day&source=newsletter`. The comparison covers November 24 through 30. from and to are inclusive ISO dates. Optional interval accepts hour, day (default), week and month. Optional campaign (UUID), link (decimal ID string), channel, source, medium, device and country apply exact matches. A link and campaign supplied together must agree. Click-level filters make spend and cost ratios unavailable. Invalid filter names or date ranges return 400. The JSON series carries bucket, counts, sums and ratios; the CSV exports those same fields plus currency. Breakdowns include campaign, link, channel, source, medium, utmCampaign, referrer, device and country. [Metric definitions](../phases/phase-2-campaign-analytics.md).
+
+## Traffic quality
+
+GET /api/v1/workspaces/{workspaceId}/traffic-quality requires bearer authentication and membership (viewer is sufficient). Supply inclusive from and to dates. Optional filters are campaign (UUID), link (decimal ID), source (UTM source), classification and offset. Classification accepts normal, suspicious, likely_automated, unknown and unassessed. The API returns totals (clicks, assessed, flagged), grouped click counts and up to 30 assessments with nextOffset. Flagged combines suspicious and likely_automated. Groups cover classification, risk band, local day, campaign, link, source, device and country. The highest risk scores appear first in the evidence page. Each record includes the timestamp, campaign window start, full features, matching clicks, signals, model and policy. A workspace without observations returns zero counts and empty arrays. An existing click without a worker result remains unassessed.
+
+GET /api/v1/workspaces/{workspaceId}/analytics/report also returns trafficQuality.current and trafficQuality.previous, each containing assessedClicks and flaggedClicks under the same report filters. These are additional coverage counts. CSV exports and daily snapshots keep their Phase 2 activity contract.

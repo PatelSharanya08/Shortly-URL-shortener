@@ -22,3 +22,11 @@ erDiagram
  CLICK_EVENTS o|--o{ CONVERSION_EVENTS : attributes
  CAMPAIGNS ||--o{ CAMPAIGN_SPEND : costs
 ```
+
+## Analytical read model
+
+phase2.sql creates the campaign_reporting_facts UNION ALL view and campaign_daily_metrics snapshot table. Its primary key (workspace_id,metric_date,campaign_id) enforces the rebuild grain. A composite foreign key enforces campaign ownership. Daily rows store count and amount inputs plus currency and timezone. Ratios are calculated at read time. Tenant/time indexes coexist with existing campaign-specific indexes. [Rebuild and indexing decisions](../phases/phase-2-campaign-analytics.md).
+
+## Campaign window assessments
+
+traffic_assessments stores one current result per workspace, campaign and five-minute UTC window. Each scored click references its window via assessment_id. The composite foreign key checks tenant and campaign. A left join in campaign_reporting_facts preserves clicks that have not been assessed yet. The worker uses the existing tenant/time click index, an attributed-conversion lookup index and a unique assessment upsert key. [Feature definitions and retry semantics](../phases/phase-3-traffic-quality.md).

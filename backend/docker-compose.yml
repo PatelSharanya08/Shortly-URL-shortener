@@ -12,6 +12,8 @@ services:
       - pgdata:/var/lib/postgresql/data
       - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
       - ./db/phase1.sql:/docker-entrypoint-initdb.d/02-phase1.sql
+      - ./db/phase2.sql:/docker-entrypoint-initdb.d/03-phase2.sql
+      - ./db/phase3.sql:/docker-entrypoint-initdb.d/04-phase3.sql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres"]
       interval: 5s

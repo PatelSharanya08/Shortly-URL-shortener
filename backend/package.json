@@ -4,6 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "quality:assess": "python ../ml/traffic_quality.py",
+    "analytics:daily": "ts-node src/jobs/campaign-daily.ts",
     "dev": "ts-node-dev --respawn --transpile-only src/server.ts",
     "consumer": "ts-node-dev --respawn --transpile-only src/consumer.ts",
     "build": "tsc",

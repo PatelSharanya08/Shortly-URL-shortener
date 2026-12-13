@@ -34,3 +34,9 @@ Start with the [Phase 1 walkthrough](phases/phase-1-campaign-management.md) for 
 - [trade-offs-and-decisions](interview-preparation/trade-offs-and-decisions.md)
 - [phase-0-foundation](phases/phase-0-foundation.md)
 - [phase-1-campaign-management](phases/phase-1-campaign-management.md)
+
+## Campaign reporting
+
+[Phase 2 setup, metric definitions, aggregation design and interview walkthrough](phases/phase-2-campaign-analytics.md).
+
+[Phase 3 traffic quality, worker setup and scoring policy](phases/phase-3-traffic-quality.md) ? [Processing diagram](diagrams/traffic-quality-flow.mmd)

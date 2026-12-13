@@ -41,3 +41,7 @@ flowchart TD
   UUID --> Kafka[Publish v2 event]
   Kafka --> Parse[Consumer parses UA] --> SQL[Insert on event ID conflict do nothing]
 ```
+
+## Traffic assessment after click persistence
+
+The consumer still materializes click.recorded into click_events. The Python batch worker reads completed campaign windows from those durable rows and writes assessments in separate transactions. Its failure cannot interrupt redirection or Kafka offset handling. New arrivals remain visibly unassessed until a later pass. [Traffic quality flow](../diagrams/traffic-quality-flow.mmd).
