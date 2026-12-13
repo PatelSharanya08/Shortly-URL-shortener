@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { createShortUrl, ApiRequestError } from '../api/client';
 import type { ShortUrlResponse } from '../types/api';
 
@@ -11,6 +11,8 @@ export function ShortenForm({ onCreated }: ShortenFormProps) {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const attempt = useRef<{ destination: string; key: string } | null>(null);
+
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
@@ -19,7 +21,12 @@ export function ShortenForm({ onCreated }: ShortenFormProps) {
 
     setSubmitting(true);
     try {
-      const link = await createShortUrl(url.trim());
+      const destination = url.trim();
+      if (attempt.current?.destination !== destination) {
+        attempt.current = { destination, key: crypto.randomUUID() };
+      }
+      const link = await createShortUrl(destination, attempt.current.key);
+      attempt.current = null;
       onCreated(link);
       setUrl('');
     } catch (err) {
@@ -42,6 +49,8 @@ export function ShortenForm({ onCreated }: ShortenFormProps) {
   return (
     <form className="shorten-form" onSubmit={handleSubmit}>
       <input
+        maxLength={4096}
+        disabled={submitting}
         type="url"
         className="shorten-input"
         placeholder="https://example.com/a/very/long/path/to/shorten"

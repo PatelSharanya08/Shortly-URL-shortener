@@ -2,7 +2,10 @@ export interface UrlRecord {
   id: string; // bigint comes back as string from pg to avoid precision loss
   short_code: string;
   long_url: string;
-  user_id: string | null;
+  // Was `string | null` before auth existed. db/schema.sql now declares urls.user_id NOT NULL
+  // (every url now has an owner), so the type is tightened to match -- a UrlRecord with a
+  // null user_id can no longer actually come out of the database.
+  user_id: string;
   idempotency_key: string | null;
   created_at: Date;
   expires_at: Date | null;
@@ -10,6 +13,10 @@ export interface UrlRecord {
 
 export interface CreateShortUrlInput {
   longUrl: string;
+  // New: set by url.controller.ts from req.userId (populated by the `authenticate`
+  // middleware, now required on POST /shorten per url.routes.ts). Required, not optional
+  // -- anonymous shortening is disabled, so there's no valid CreateShortUrlInput without it.
+  userId: string;
   expiresAt?: string;
   idempotencyKey?: string;
 }

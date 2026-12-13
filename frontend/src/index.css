@@ -455,3 +455,241 @@ button {
   background: var(--route);
   flex: 1 1 0;
 }
+
+/* ============================================================
+   AUTH FORM
+   Appended to your existing index.css -- reuses the real design
+   tokens (--ink, --paper, --stamp, --route, --mist, --font-*,
+   --radius) defined at the top of that file, and reuses the
+   existing .form-error class from the shorten form rather than
+   redefining error styling a second time.
+   ============================================================ */
+.auth-form {
+  background: var(--ink-2);
+  border: 1px solid rgba(95, 203, 216, 0.25);
+  border-radius: 6px;
+  padding: 28px;
+  max-width: 360px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.auth-form-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 20px;
+  color: var(--paper);
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.auth-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--mist);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.auth-form-input {
+  background: var(--ink);
+  border: 1px solid rgba(147, 168, 194, 0.35);
+  border-radius: var(--radius);
+  color: var(--paper);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  padding: 12px 14px;
+  outline: none;
+  text-transform: none;
+  letter-spacing: normal;
+  transition: border-color 0.15s ease;
+}
+
+.auth-form-input:focus-visible {
+  border-color: var(--route);
+  box-shadow: 0 0 0 3px rgba(95, 203, 216, 0.2);
+}
+
+.auth-form-submit {
+  background: var(--stamp);
+  color: var(--ink);
+  border: none;
+  border-radius: var(--radius);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 12px 24px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.auth-form-submit:hover:not(:disabled) {
+  background: var(--stamp-dark);
+}
+
+.auth-form-submit:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.auth-form-toggle {
+  background: none;
+  border: none;
+  color: var(--route);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  padding: 0;
+  align-self: flex-start;
+}
+
+/* ============================================================
+   DASHBOARD
+   ============================================================ */
+.dashboard {
+  max-width: 880px;
+  margin: 0 auto;
+}
+
+.dashboard-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(28px, 4vw, 40px);
+  color: var(--paper);
+  margin: 0 0 4px;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+}
+
+.dashboard-total {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--mist);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin: 0 0 24px;
+}
+
+.dashboard-chart-card {
+  background: var(--ink-2);
+  border: 1px solid rgba(95, 203, 216, 0.25);
+  border-radius: 6px;
+  padding: 18px;
+  margin-bottom: 16px;
+}
+
+.dashboard-chart-card h3 {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--mist);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin: 0 0 12px;
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.dashboard-anomalies table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--paper);
+}
+
+.dashboard-anomalies th,
+.dashboard-anomalies td {
+  text-align: left;
+  padding: 8px 6px;
+  border-bottom: 1px solid rgba(147, 168, 194, 0.2);
+}
+
+.dashboard-anomalies th {
+  color: var(--mist);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 400;
+}
+
+.dashboard-status {
+  padding: 48px 0;
+  text-align: center;
+  font-family: var(--font-mono);
+  color: var(--mist);
+}
+
+.dashboard-status.dashboard-status-error {
+  color: var(--danger);
+}
+
+/* ============================================================
+   APP HEADER ADDITIONS — view toggle + account menu
+   ============================================================ */
+.view-toggle {
+  display: flex;
+  gap: 8px;
+}
+
+.view-toggle-btn {
+  background: none;
+  border: 1px solid rgba(147, 168, 194, 0.35);
+  color: var(--mist);
+  padding: 6px 14px;
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.view-toggle-btn.active {
+  background: var(--stamp);
+  color: var(--ink);
+  border-color: var(--stamp);
+}
+
+.account {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.account-email {
+  color: var(--mist);
+}
+
+.account-logout {
+  background: none;
+  border: none;
+  color: var(--route);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.canvas-centered {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  gap: 24px;
+}

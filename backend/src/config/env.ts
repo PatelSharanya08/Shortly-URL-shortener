@@ -4,10 +4,16 @@ dotenv.config();
 
 function required(key: string): string {
   const value = process.env[key];
-  if (value === undefined) {
+  if (value === undefined || !value.trim()) {
     throw new Error(`Missing required environment variable: ${key}`);
   }
   return value;
+}
+
+function positiveInteger(key: string): number {
+  const n = Number(required(key));
+  if (!Number.isSafeInteger(n) || n <= 0) throw new Error(`${key} must be a positive integer`);
+  return n;
 }
 
 export const env = {
@@ -27,18 +33,23 @@ export const env = {
     port: parseInt(required('REDIS_PORT'), 10),
   },
   rateLimit: {
-    shortenCapacity: parseInt(required('RATE_LIMIT_SHORTEN_CAPACITY'), 10),
-    shortenRefillPerSecond: parseInt(required('RATE_LIMIT_SHORTEN_REFILL'), 10),
-    redirectCapacity: parseInt(required('RATE_LIMIT_REDIRECT_CAPACITY'), 10),
-    redirectRefillPerSecond: parseInt(required('RATE_LIMIT_REDIRECT_REFILL'), 10),
+    shortenCapacity: positiveInteger('RATE_LIMIT_SHORTEN_CAPACITY'),
+    shortenRefillPerSecond: positiveInteger('RATE_LIMIT_SHORTEN_REFILL'),
+    redirectCapacity: positiveInteger('RATE_LIMIT_REDIRECT_CAPACITY'),
+    redirectRefillPerSecond: positiveInteger('RATE_LIMIT_REDIRECT_REFILL'),
   },
-  // Uniquely identifies this app instance for Snowflake ID generation.
-  // In production this would be derived from the deployment platform
-  // (ECS task ordinal, K8s pod index, etc.) rather than hardcoded.
-  workerId: parseInt(required('WORKER_ID'), 10),
+  workerId: Number(required('WORKER_ID')),
   kafka: {
     brokers: required('KAFKA_BROKERS').split(','),
     clientId: required('KAFKA_CLIENT_ID'),
     clickTopic: required('KAFKA_CLICK_TOPIC'),
+  },
+  // New: auth module config, same fail-fast required() convention as everything else here
+  // -- no silent default for JWT_EXPIRES_IN, matching how every other value in this file
+  // is treated. If it's missing from .env, boot fails loudly instead of running with an
+  // accidental, undocumented default.
+  jwt: {
+    secret: required('JWT_SECRET'),
+    expiresIn: required('JWT_EXPIRES_IN'),
   },
 };

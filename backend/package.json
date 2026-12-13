@@ -12,7 +12,9 @@
     "benchmark:throughput": "node scripts/benchmark-throughput.js",
     "benchmark:ratelimit": "node scripts/benchmark-ratelimit.js",
     "verify:snowflake": "ts-node scripts/verify-snowflake.ts",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "ml:install": "cd ../ml && pip install -r requirements.txt",
+    "ml:detect": "cd ../ml && python anomaly_detector.py"
   },
   "keywords": [],
   "author": "",
@@ -24,7 +26,11 @@
     "ioredis": "^6.0.0",
     "kafkajs": "^2.2.4",
     "pg": "^8.23.0",
-    "zod": "^4.4.3"
+    "zod": "^4.4.3",
+    "argon2": "^0.41.1",
+    "jsonwebtoken": "^9.0.2",
+    "ua-parser-js": "^1.0.39",
+    "geoip-lite": "^1.4.10"
   },
   "devDependencies": {
     "@types/cors": "^2.8.19",
@@ -34,6 +40,11 @@
     "autocannon": "^8.0.0",
     "ts-node": "^10.9.2",
     "ts-node-dev": "^2.0.0",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "@types/jsonwebtoken": "^9.0.7",
+    "@types/geoip-lite": "^1.4.4"
+  },
+  "allowScripts": {
+    "argon2@0.41.1": true
   }
 }

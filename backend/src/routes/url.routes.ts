@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { createShortUrl, redirectShortUrl, getStats } from '../controllers/url.controller';
 import { validateBody, createShortUrlSchema } from '../middleware/validate';
 import { rateLimiter } from '../middleware/rateLimit';
+import { authenticate } from '../middleware/authenticate';
 import { env } from '../config/env';
 
 const router = Router();
@@ -22,8 +23,23 @@ const redirectRateLimit = rateLimiter({
   refillPerSecond: env.rateLimit.redirectRefillPerSecond,
 });
 
-router.post('/api/v1/shorten', shortenRateLimit, validateBody(createShortUrlSchema), createShortUrl);
-router.get('/api/v1/urls/:shortCode/stats', getStats);
+// authenticate placed FIRST, before rate limiting and body validation -- an unauthenticated
+// request should get a clean 401 without spending any of the caller's rate-limit budget or
+// doing validation work on a request that's getting rejected regardless.
+router.post(
+  '/api/v1/shorten',
+  authenticate,
+  shortenRateLimit,
+  validateBody(createShortUrlSchema),
+  createShortUrl
+);
+
+// Stats now requires auth too -- getStats itself does the ownership check (404, not 403,
+// for a code the caller doesn't own -- see url.controller.ts).
+router.get('/api/v1/urls/:shortCode/stats', authenticate, getStats);
+
+// Deliberately NOT behind authenticate -- resolving a short link is the core public
+// product function, anyone with the link should be able to follow it.
 router.get('/:shortCode', redirectRateLimit, redirectShortUrl);
 
 export default router;

@@ -2,7 +2,7 @@ import { Request, Response, NextFunction } from 'express';
 import { z, ZodType } from 'zod';
 
 export const createShortUrlSchema = z.object({
-  longUrl: z.url({ message: 'longUrl must be a valid URL' }),
+  longUrl: z.string().max(4096).pipe(z.url({ protocol: /^https?$/, message: 'Enter an HTTP or HTTPS URL' })),
   expiresAt: z.iso.datetime().optional(),
 });
 

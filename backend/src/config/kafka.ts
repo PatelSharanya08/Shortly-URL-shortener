@@ -1,3 +1,4 @@
+import { randomUUID } from 'crypto';
 import { Kafka, Producer, logLevel } from 'kafkajs';
 import { env } from './env';
 
@@ -60,14 +61,35 @@ async function getProducer(): Promise<Producer> {
   return producer!;
 }
 
-export async function publishClickEvent(shortCode: string): Promise<void> {
+// New: the raw, request-specific fields the analytics/ML module (consumer.ts) enriches
+// into device_type/country before writing to click_events. All optional so every existing
+// call site (publishClickEvent(shortCode) with no second argument) keeps compiling and
+// behaving exactly as before -- this is a widening, not a breaking change.
+export interface ClickEventContext {
+  userAgent?: string | null;
+  referrer?: string | null;
+  ipAddress?: string | null;
+}
+
+export async function publishClickEvent(shortCode: string, context: ClickEventContext = {}): Promise<void> {
+  const clickedAt = new Date().toISOString();
   const p = await getProducer();
   await p.send({
     topic: env.kafka.clickTopic,
     messages: [
       {
         key: shortCode, // same key -> same partition -> preserves per-link ordering
-        value: JSON.stringify({ shortCode, clickedAt: new Date().toISOString() }),
+        value: JSON.stringify({
+          event_id: randomUUID(),
+          event_type: 'click.recorded',
+          schema_version: 1,
+          occurred_at: clickedAt,
+          shortCode,
+          clickedAt,
+          userAgent: context.userAgent ?? null,
+          referrer: context.referrer ?? null,
+          ipAddress: context.ipAddress ?? null,
+        }),
       },
     ],
   });

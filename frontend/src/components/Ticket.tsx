@@ -19,6 +19,7 @@ function formatDate(iso: string): string {
 export function Ticket({ link }: TicketProps) {
   const [copied, setCopied] = useState(false);
   const [stats, setStats] = useState<UrlStats | null>(null);
+  const [statsError, setStatsError] = useState('');
   const [loadingStats, setLoadingStats] = useState(false);
 
   async function handleCopy() {
@@ -32,13 +33,13 @@ export function Ticket({ link }: TicketProps) {
       setStats(null); // toggle closed
       return;
     }
+    setStatsError('');
     setLoadingStats(true);
     try {
       const result = await getUrlStats(link.shortCode);
       setStats(result);
-    } catch {
-      // Stats are a nice-to-have, not critical — fail silently rather
-      // than disrupting the ticket over a secondary feature.
+    } catch (err) {
+      setStatsError(err instanceof Error ? err.message : 'Could not load statistics');
     } finally {
       setLoadingStats(false);
     }
@@ -66,10 +67,11 @@ export function Ticket({ link }: TicketProps) {
         </div>
         <div className="ticket-meta-row">
           <span className="ticket-meta">{formatDate(link.createdAt)}</span>
-          <button type="button" className="ticket-stats-btn" onClick={handleShowStats}>
+          <button type="button" className="ticket-stats-btn" disabled={loadingStats} onClick={handleShowStats}>
             {loadingStats ? 'Loading…' : stats ? 'Hide stats' : 'View stats'}
           </button>
         </div>
+        {statsError && <p role="alert">{statsError}</p>}
         {stats && (
           <div className="ticket-stats">
             <div>

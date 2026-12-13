@@ -4,18 +4,16 @@ import type { ShortUrlResponse } from '../types/api';
 const STORAGE_KEY = 'shortly:recent-links';
 const MAX_STORED = 20;
 
-/**
- * The backend has no "list all URLs" endpoint — there's no user/auth
- * system, so there's no concept of "your" links server-side. Instead,
- * each browser remembers what it created locally. This is a deliberate
- * scope decision, not an oversight: adding real accounts is a separate,
- * larger feature.
- */
+// Recent links are device-local and capped at twenty entries.
 export function useRecentLinks() {
   const [links, setLinks] = useState<ShortUrlResponse[]>(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      return raw ? (JSON.parse(raw) as ShortUrlResponse[]) : [];
+      const saved: unknown = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(saved)) return [];
+      return saved.filter((item): item is ShortUrlResponse =>
+        item && ['shortCode', 'longUrl', 'shortUrl', 'createdAt'].every(key => typeof item[key] === 'string')
+      ).slice(0, MAX_STORED);
     } catch {
       return [];
     }

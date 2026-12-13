@@ -1,3 +1,4 @@
+import { IdempotencyConflictError } from '../utils/idempotency';
 import { pool } from '../config/db';
 import { UrlRecord } from '../types/url.types';
 
@@ -6,15 +7,23 @@ export class UrlRepository {
     id: bigint;
     shortCode: string;
     longUrl: string;
+    userId: string; // UUID of the owner; urls.user_id is NOT NULL (see db/schema.sql)
     expiresAt: string | null;
     idempotencyKey?: string | null;
   }): Promise<UrlRecord> {
     try {
       const result = await pool.query<UrlRecord>(
-        `INSERT INTO urls (id, short_code, long_url, expires_at, idempotency_key)
-         VALUES ($1, $2, $3, $4, $5)
+        `INSERT INTO urls (id, short_code, long_url, user_id, expires_at, idempotency_key)
+         VALUES ($1, $2, $3, $4, $5, $6)
          RETURNING *`,
-        [params.id.toString(), params.shortCode, params.longUrl, params.expiresAt, params.idempotencyKey ?? null]
+        [
+          params.id.toString(),
+          params.shortCode,
+          params.longUrl,
+          params.userId,
+          params.expiresAt,
+          params.idempotencyKey ?? null,
+        ]
       );
       return result.rows[0];
     } catch (err) {
@@ -25,7 +34,13 @@ export class UrlRepository {
       const pgErr = err as { code?: string; constraint?: string };
       if (pgErr.code === '23505' && pgErr.constraint === 'idx_urls_idempotency_key' && params.idempotencyKey) {
         const existing = await this.findByIdempotencyKey(params.idempotencyKey);
-        if (existing) return existing;
+        if (existing) {
+          if (existing.user_id !== params.userId || existing.long_url !== params.longUrl ||
+              (existing.expires_at?.getTime() ?? null) !== (params.expiresAt ? Date.parse(params.expiresAt) : null)) {
+            throw new IdempotencyConflictError('Key already used for a different request.');
+          }
+          return existing;
+        }
       }
       throw err;
     }

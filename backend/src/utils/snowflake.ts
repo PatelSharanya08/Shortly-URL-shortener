@@ -38,7 +38,7 @@ export class SnowflakeGenerator {
   private lastTimestamp = -1n;
 
   constructor(workerId: number) {
-    if (workerId < 0 || BigInt(workerId) > MAX_WORKER_ID) {
+    if (!Number.isInteger(workerId) || workerId < 0 || BigInt(workerId) > MAX_WORKER_ID) {
       throw new Error(`workerId must be between 0 and ${MAX_WORKER_ID}`);
     }
     this.workerId = BigInt(workerId);
@@ -47,22 +47,12 @@ export class SnowflakeGenerator {
   nextId(): bigint {
     let timestamp = this.currentTimestamp();
 
-    if (timestamp < this.lastTimestamp) {
-      // System clock moved backwards (NTP adjustment, VM pause, etc.).
-      // Generating an ID here could collide with one already issued —
-      // safer to fail loudly than to silently risk a duplicate.
-      throw new Error('Clock moved backwards — refusing to generate ID');
+    if (timestamp < EPOCH || timestamp - EPOCH >= (1n << 41n)) throw new Error('Clock outside Snowflake epoch');
+    if (timestamp < this.lastTimestamp) throw new Error('Clock moved backwards');
+    if (timestamp === this.lastTimestamp && this.sequence === MAX_SEQUENCE) {
+      throw new SequenceOverflow();
     }
-
-    if (timestamp === this.lastTimestamp) {
-      this.sequence = (this.sequence + 1n) & MAX_SEQUENCE;
-      if (this.sequence === 0n) {
-        // Exhausted all 4096 IDs for this millisecond — busy-wait for the next one.
-        timestamp = this.waitNextMillis(this.lastTimestamp);
-      }
-    } else {
-      this.sequence = 0n;
-    }
+    this.sequence = timestamp === this.lastTimestamp ? this.sequence + 1n : 0n;
 
     this.lastTimestamp = timestamp;
 
@@ -77,11 +67,15 @@ export class SnowflakeGenerator {
     return BigInt(Date.now());
   }
 
-  private waitNextMillis(last: bigint): bigint {
-    let ts = this.currentTimestamp();
-    while (ts <= last) {
-      ts = this.currentTimestamp();
+  async nextAvailableId(): Promise<bigint> {
+    for (;;) {
+      try { return this.nextId(); }
+      catch (err) {
+        if (!(err instanceof SequenceOverflow)) throw err;
+        await new Promise(resolve => setTimeout(resolve, 1));
+      }
     }
-    return ts;
   }
 }
+
+class SequenceOverflow extends Error {}

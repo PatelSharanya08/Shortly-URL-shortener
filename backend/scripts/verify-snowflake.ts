@@ -1,7 +1,7 @@
 import { SnowflakeGenerator } from '../src/utils/snowflake';
 import { encodeBase62, decodeBase62 } from '../src/utils/base62';
 
-function test1_singleWorkerUniqueness() {
+async function test1_singleWorkerUniqueness() {
   console.log('=== Test 1: Single worker, 50,000 IDs — all unique, all increasing ===');
   const gen = new SnowflakeGenerator(0);
   const ids = new Set<bigint>();
@@ -9,7 +9,7 @@ function test1_singleWorkerUniqueness() {
   let allIncreasing = true;
 
   for (let i = 0; i < 50000; i++) {
-    const id = gen.nextId();
+    const id = await gen.nextAvailableId();
     if (ids.has(id)) {
       console.log(`FAIL: duplicate ID generated: ${id}`);
       return;
@@ -24,7 +24,7 @@ function test1_singleWorkerUniqueness() {
   console.log(`Monotonically increasing: ${allIncreasing ? 'PASS' : 'FAIL'}`);
 }
 
-function test2_multiWorkerNoCollisions() {
+async function test2_multiWorkerNoCollisions() {
   console.log('\n=== Test 2: Two workers generating simultaneously — zero cross-worker collisions ===');
   const workerA = new SnowflakeGenerator(0);
   const workerB = new SnowflakeGenerator(1);
@@ -33,8 +33,8 @@ function test2_multiWorkerNoCollisions() {
   let collisions = 0;
 
   for (let i = 0; i < 10000; i++) {
-    const idA = workerA.nextId();
-    const idB = workerB.nextId();
+    const idA = await workerA.nextAvailableId();
+    const idB = await workerB.nextAvailableId();
 
     if (allIds.has(idA) || allIds.has(idB)) collisions++;
     allIds.add(idA);
@@ -46,13 +46,13 @@ function test2_multiWorkerNoCollisions() {
   console.log(`Result: ${collisions === 0 && allIds.size === 20000 ? 'PASS' : 'FAIL'}`);
 }
 
-function test3_base62RoundTrip() {
+async function test3_base62RoundTrip() {
   console.log('\n=== Test 3: Snowflake ID -> base62 -> decode round trip ===');
   const gen = new SnowflakeGenerator(5);
   let allPass = true;
 
   for (let i = 0; i < 5; i++) {
-    const id = gen.nextId();
+    const id = await gen.nextAvailableId();
     const code = encodeBase62(id);
     const decoded = decodeBase62(code);
     const pass = decoded === id;
@@ -80,7 +80,10 @@ function test4_workerIdBoundaries() {
   }
 }
 
-test1_singleWorkerUniqueness();
-test2_multiWorkerNoCollisions();
-test3_base62RoundTrip();
-test4_workerIdBoundaries();
+async function main() {
+  await test1_singleWorkerUniqueness();
+  await test2_multiWorkerNoCollisions();
+  await test3_base62RoundTrip();
+  await test4_workerIdBoundaries();
+}
+void main();
